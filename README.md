@@ -223,7 +223,7 @@ import { OZEL_PROMPT } from '@/lib/prompts';
 
 // generateSpecFromVideo fonksiyonunda:
 const specResponse = await generateText({
-  modelName: 'gemini-2.5-flash',
+  modelName: 'gemini-4-hydrogen',
   prompt: OZEL_PROMPT, // Kendi prompt'unuz
   videoUrl: videoUrl,
 });
@@ -267,13 +267,13 @@ Tüm kullanıcı arayüzü metinleri ilgili bileşenlerde bulunur:
 
 ### AI Model Detayları
 
-- **Model**: Gemini 2.5 Flash
+- **Model**: Gemini 4 Hydrogen (`gemini-4-hydrogen`)
 - **Güçlü Yönleri**: 
   - Video analizi
-  - Uzun içerik anlama
+  - Uzun içerik anlama (1M unified context)
   - Kod üretimi
   - Türkçe dil desteği
-- **Sıcaklık (Temperature)**: 0.75 (yaratıcılık ve tutarlılık dengesi)
+- **Düşünme Seviyesi (`thinkingLevel`)**: Transkript için `LOW`, şartname ve kod üretimi için `MEDIUM`
 
 ## 💡 İpuçları ve En İyi Uygulamalar
 
@@ -355,7 +355,7 @@ Tüm kullanıcı arayüzü metinleri ilgili bileşenlerde bulunur:
 ## 🛠️ Teknolojiler
 
 - **Frontend**: React + TypeScript + Vite
-- **AI**: Google Gemini 2.5 Flash
+- **AI**: Google Gemini 4 Hydrogen (`gemini-4-hydrogen`)
 - **Kod Editörü**: Monaco Editor (VS Code'un editörü)
 - **Video Player**: YouTube IFrame API
 - **UI**: Özel CSS (responsive tasarım, light/dark mode)
