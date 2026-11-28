@@ -23,7 +23,7 @@ import {
   SPEC_ADDENDUM,
   SPEC_FROM_VIDEO_PROMPT,
 } from '@/lib/prompts';
-import { generateText } from '@/lib/textGeneration';
+import { DEFAULT_GEMINI_TEXT_MODEL, generateText } from '@/lib/textGeneration';
 import { generateVideoFromSpec } from '@/lib/videoGeneration';
 import VideoPlayerModal from './VideoPlayerModal';
 
@@ -81,9 +81,11 @@ export default forwardRef(function ContentContainer(
     const promptToUse = selectedPrompt || SPEC_FROM_VIDEO_PROMPT;
 
     const specResponse = await generateText({
-      modelName: 'gemini-2.5-flash',
+      modelName: DEFAULT_GEMINI_TEXT_MODEL,
       prompt: promptToUse,
       videoUrl: videoUrl,
+      thinkingLevel: 'MEDIUM',
+      maxOutputTokens: 16384,
     });
 
     // AI artık düz metin döndürüyor, JSON parse etmeye gerek yok
@@ -101,9 +103,10 @@ export default forwardRef(function ContentContainer(
   const generateCodeFromSpec = async (spec: string): Promise<string> => {
     try {
       const codeResponse = await generateText({
-        // Fix: Use recommended model for general text tasks.
-        modelName: 'gemini-2.5-flash',
+        modelName: DEFAULT_GEMINI_TEXT_MODEL,
         prompt: spec,
+        thinkingLevel: 'MEDIUM',
+        maxOutputTokens: 16384,
       });
 
       const code = parseHTML(

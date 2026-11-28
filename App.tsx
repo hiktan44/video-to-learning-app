@@ -14,7 +14,7 @@ import TranscriptView from '@/components/TranscriptView';
 import {DataContext} from '@/context';
 import {parseJSON} from '@/lib/parse';
 import {PROMPT_TEMPLATES, TRANSCRIPT_FROM_VIDEO_PROMPT, PromptTemplate} from '@/lib/prompts';
-import {generateText} from '@/lib/textGeneration';
+import {DEFAULT_GEMINI_TEXT_MODEL, generateText} from '@/lib/textGeneration';
 import {Example, TranscriptLine} from '@/lib/types';
 import {getYouTubeVideoId} from '@/lib/youtube';
 import {useContext, useEffect, useRef, useState} from 'react';
@@ -127,10 +127,11 @@ export default function App() {
     setTranscriptError(null);
     try {
       const response = await generateText({
-        // Fix: Use the recommended model for general text tasks.
-        modelName: 'gemini-2.5-flash',
+        modelName: DEFAULT_GEMINI_TEXT_MODEL,
         prompt: TRANSCRIPT_FROM_VIDEO_PROMPT,
         videoUrl: url,
+        thinkingLevel: 'LOW',
+        maxOutputTokens: 8192,
       });
       const parsedTranscript = parseJSON(response);
       setTranscript(parsedTranscript);

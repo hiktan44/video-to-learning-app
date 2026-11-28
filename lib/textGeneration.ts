@@ -15,12 +15,61 @@ import {
   SafetySetting,
 } from '@google/genai';
 
+const GEMINI_4_MODEL_RE = /^gemini-4(?:-|$)/i;
+
+export const DEFAULT_GEMINI_TEXT_MODEL =
+  (import.meta as any).env?.VITE_GEMINI_TEXT_MODEL || 'gemini-4-hydrogen';
+
+export type Gemini4ThinkingLevel = 'LOW' | 'MEDIUM' | 'HIGH';
+
 interface GenerateTextOptions {
-  modelName: string;
+  modelName?: string;
   prompt: string;
   videoUrl?: string;
   temperature?: number;
+  thinkingLevel?: Gemini4ThinkingLevel;
+  maxOutputTokens?: number;
   safetySettings?: SafetySetting[];
+}
+
+function buildGenerateContentConfig(
+  model: string,
+  options: Pick<
+    GenerateTextOptions,
+    'temperature' | 'thinkingLevel' | 'maxOutputTokens' | 'safetySettings'
+  >,
+): GenerateContentConfig {
+  const {
+    temperature,
+    thinkingLevel = 'MEDIUM',
+    maxOutputTokens = 16384,
+    safetySettings,
+  } = options;
+
+  const config: Record<string, any> = {
+    maxOutputTokens: Math.max(maxOutputTokens, 8192),
+    ...(safetySettings ? {safetySettings} : {}),
+  };
+
+  if (GEMINI_4_MODEL_RE.test(model)) {
+    delete config.temperature;
+    delete config.topP;
+    delete config.top_p;
+    delete config.topK;
+    delete config.top_k;
+    const normalizedLevel = String(thinkingLevel).toUpperCase();
+    config.thinkingConfig = {
+      thinkingLevel: normalizedLevel === 'MINIMAL' ? 'LOW' : normalizedLevel,
+    };
+  } else {
+    if (temperature !== undefined) {
+      config.temperature = temperature;
+    }
+    config.topP = 0.95;
+    config.topK = 40;
+  }
+
+  return config as GenerateContentConfig;
 }
 
 /**
@@ -32,7 +81,15 @@ interface GenerateTextOptions {
 export async function generateText(
   options: GenerateTextOptions,
 ): Promise<string> {
-  const {modelName, prompt, videoUrl, temperature = 0.4} = options;
+  const {
+    modelName = DEFAULT_GEMINI_TEXT_MODEL,
+    prompt,
+    videoUrl,
+    temperature,
+    thinkingLevel,
+    maxOutputTokens,
+    safetySettings,
+  } = options;
 
   // Fix: Initialize GoogleGenAI with API_KEY from import.meta.env for Vite
   // Vite uses import.meta.env instead of process.env
@@ -66,12 +123,12 @@ export async function generateText(
     const response = await ai.models.generateContent({
       model: modelName,
       contents: {parts},
-      config: {
+      config: buildGenerateContentConfig(modelName, {
         temperature,
-        maxOutputTokens: 8192, // Daha uzun yanıtlar için
-        topP: 0.95,
-        topK: 40,
-      },
+        thinkingLevel,
+        maxOutputTokens,
+        safetySettings,
+      }),
     });
 
     // Check for prompt blockage
@@ -108,7 +165,7 @@ export async function generateText(
       }
     }
 
-    return response.text;
+    return response.text || '';
   } catch (error) {
     console.error(
       'An error occurred during Gemini API call or response processing:',
